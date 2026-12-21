@@ -1,0 +1,15 @@
+[Unit]
+Description=C3-Companion telemetry daemon
+After=network-online.target
+
+[Service]
+# Assumes the repo is cloned to ~/c3-companion
+EnvironmentFile=%h/.config/c3-companion/env
+# Add the folder holding codex/agy if `which` shows it elsewhere
+Environment=PATH=%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/c3-companion/.venv/bin/python %h/c3-companion/daemon/c3d.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,21 @@
+Ref,Qty,Part,Notes
+U1,1,ESP32-C3 SuperMini,2.4 GHz Wi-Fi only
+U2,1,DRV8833 dual motor driver module,EEP/SLP pin tied to 3V3
+U3,1,0.96in SSD1306 OLED 128x64 I2C (0x3C),Check VCC/GND pin order on your module
+U4,1,APDS9960 breakout (0x39),3.3 V
+U5,1,TP4056 USB-C charger module,Charger only; only B+ and B- are used
+U6,1,MT3608 boost module,Set to 5.0 V before connecting loads
+U7,1,TTP223 touch module,Default momentary active-high mode
+Q1-Q4,4,TCRT5000 module with digital output,Two front and two rear
+M1 M2,2,N20 gear motor 6 V 100-200 RPM,With brackets
+,2,Rubber wheels for N20,About 34 mm
+,1,Ball caster or low-friction skid,Add a second if the chassis rocks
+BT1,1,Protected 1S LiPo 1000-1200 mAh,Must have its own protection board
+SW1,1,SPDT slide switch rated 2 A or more,RUN / CHARGE
+D1,1,1N5817 Schottky diode,Stops USB back-feeding the boost converter
+C1,1,1000 uF 10 V electrolytic,At the DRV8833 VM pin
+C2,1,100 uF 10 V electrolytic,At the SuperMini 5V pin
+C3 C4,2,100 nF ceramic,Across each motor's terminals
+R1,1,1 kohm resistor,Protects GPIO21 which outputs boot messages
+,1,Chassis about 7 x 7 cm,3D printed or laser cut
+,1,"Perfboard, wire, headers, screws",
