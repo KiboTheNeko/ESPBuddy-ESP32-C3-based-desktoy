@@ -120,7 +120,9 @@ void loop() {
   if (DEBUG_SENSORS && now - lastDebug > 500) {
     lastDebug = now;
     const uint8_t m = motion::cliffMask();
-    Serial.printf("edge FL=%d FR=%d RL=%d RR=%d\n", m & 1, (m >> 1) & 1, (m >> 2) & 1, (m >> 3) & 1);
+    Serial.printf("edge FL=%d FR=%d RL=%d RR=%d light=%d%s\n", m & 1, (m >> 1) & 1, (m >> 2) & 1,
+                  (m >> 3) & 1, motion::lightLevel(),
+                  motion::lightLevel() < LIGHT_STOP_RAW ? " STOP" : "");
   }
   delay(2);
 }

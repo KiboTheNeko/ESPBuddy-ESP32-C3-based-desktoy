@@ -8,6 +8,7 @@ enum class State : uint8_t { Idle, Forward, Turn, EscapeBack, EscapeTurn };
 
 volatile Move pending = Move::None;
 volatile uint8_t mask = 0;
+volatile int light = 4095;
 State state = State::Idle;
 uint32_t stateStart = 0, brakeStart = 0;
 int targetL = 0, targetR = 0, curL = 0, curR = 0;
@@ -40,6 +41,7 @@ int ramp(int cur, int target) { return cur + constrain(target - cur, -RAMP_STEP,
 
 void tick() {
   static uint8_t previous = 0;
+  static bool wasBright = false;
   const uint8_t pins[4] = {PIN_CLIFF_FL, PIN_CLIFF_FR, PIN_CLIFF_RL, PIN_CLIFF_RR};
   uint8_t raw = 0;
   for (int i = 0; i < 4; i++)
@@ -47,11 +49,17 @@ void tick() {
   mask = raw & previous;  // two consecutive samples
   previous = raw;
 
+  light = analogRead(PIN_LIGHT);
+  const bool brightNow = light < LIGHT_STOP_RAW;
+  const bool bright = brightNow && wasBright;
+  wasBright = brightNow;
+
   const bool front = mask & 0x03, rear = mask & 0x0C;
   const Move cmd = pending;
   pending = Move::None;
 
-  if (cmd == Move::Stop || mask == 0x0F) {
+  // Light under the belly means the desk is gone: stop, even mid-escape, and stay put.
+  if (cmd == Move::Stop || mask == 0x0F || bright) {
     if (state != State::Idle) brake();
   } else if (state == State::Idle && cmd != Move::None) {
     // Never start a move that could already be over an edge.
@@ -122,5 +130,6 @@ void begin() {
 
 void request(Move m) { pending = m; }
 uint8_t cliffMask() { return mask; }
+int lightLevel() { return light; }
 
 }  // namespace motion

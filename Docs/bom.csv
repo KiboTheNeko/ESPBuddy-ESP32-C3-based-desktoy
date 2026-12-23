@@ -6,6 +6,7 @@ U4,1,APDS9960 breakout (0x39),3.3 V
 U5,1,TP4056 USB-C charger module,Charger only; only B+ and B- are used
 U6,1,MT3608 boost module,Set to 5.0 V before connecting loads
 U7,1,TTP223 touch module,Default momentary active-high mode
+LDR1,1,GL5528 photoresistor (LDR),Under the belly facing down; a 3.3 V LDR module with AO also works
 Q1-Q4,4,TCRT5000 module with digital output,Two front and two rear
 M1 M2,2,N20 gear motor 6 V 100-200 RPM,With brackets
 ,2,Rubber wheels for N20,About 34 mm
@@ -17,5 +18,6 @@ C1,1,1000 uF 10 V electrolytic,At the DRV8833 VM pin
 C2,1,100 uF 10 V electrolytic,At the SuperMini 5V pin
 C3 C4,2,100 nF ceramic,Across each motor's terminals
 R1,1,1 kohm resistor,Protects GPIO21 which outputs boot messages
+R2,1,10 kohm resistor,LDR pull-up to 3V3; not needed with an LDR module
 ,1,Chassis about 7 x 7 cm,3D printed or laser cut
 ,1,"Perfboard, wire, headers, screws",
