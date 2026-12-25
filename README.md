@@ -68,6 +68,8 @@ pio run -e wokwi
 
 Open `diagram.json` in VS Code and press play. The `wokwi` build turns the motors on and moves every 3–6 seconds.
 
+![ESPBuddy circuit in Wokwi: board, OLED, touch button, LDR module, four cliff switches and four motor LEDs](Docs/Wokwi_Simulation.png)
+
 | In the simulator | Stands for |
 |---|---|
 | Four LEDs | Motor direction pins. All four light briefly when braking |
@@ -173,12 +175,31 @@ GPU stats need a working `nvidia-smi` (a GTX 1060 needs the NVIDIA 580 legacy dr
 ### 4. Firmware
 
 ```bash
-cp include/secrets.example.h include/secrets.h   # fill in Wi-Fi and MQTT
+cp include/secrets.example.h include/secrets.h   # fill in Wi-Fi, MQTT and an OTA password
 pio run -t upload
 pio device monitor
 ```
 
 Or open the folder in VS Code with the PlatformIO extension. If upload fails, hold BOOT, tap RESET, release BOOT and retry.
+
+### 5. Update over Wi-Fi (OTA)
+
+Flash once over USB as above. After that, the robot accepts updates over your local network:
+
+```bash
+sudo ufw allow from 192.168.0.0/16 to any port 3233 proto tcp   # once, if ufw is on
+pio run -e ota -t upload
+```
+
+In VS Code, use **PlatformIO → ota → Upload**. The robot stops moving, the screen freezes while it updates, then it restarts.
+
+- The password is `OTA_PASS` from `include/secrets.h`. To change it, set the new one and flash over USB.
+- If `espbuddy.local` is not found, add `--upload-port` with the robot's IP address.
+- If a bad update stops the robot from starting or joining Wi-Fi, flash it over USB again.
+
+#### Adding an expression
+
+Expressions are drawn by code in [src/eyes.cpp](src/eyes.cpp), so a new one is a normal firmware update. Use `happy()` as the pattern: it sets a timer, and `draw()` changes the eye shape until the timer ends. Declare your function in [src/eyes.h](src/eyes.h), call it from [src/main.cpp](src/main.cpp), and upload with the `ota` environment.
 
 ## First power-up
 
@@ -228,12 +249,16 @@ Polling claude.ai with cookies or a copied OAuth token would be fresher, but Ant
 | Claude shows `--` | Status line configured and one Claude Code message sent |
 | Stops at random on the desk | Light leaking under the chassis. Shade the LDR or lower `LIGHT_STOP_RAW` |
 | LDR never triggers | Raise `LIGHT_STOP_RAW`; check `light=` drops when you shine a torch at it |
+| OTA: `No response from the ESP` | Robot on and on the same network; try its IP address with `--upload-port` |
+| OTA: `No response from device` | The PC firewall is blocking TCP port 3233 |
+| OTA: `Authentication Failed` | `OTA_PASS` differs from the one last flashed. Flash over USB |
+| Build stops at `OTA_PASS` | Add it to `include/secrets.h`; see `secrets.example.h` |
 | Build fails with `No module named 'intelhex'` | `~/.platformio/penv/bin/python -m pip install intelhex`, then build with `~/.platformio/penv/bin/pio` |
 
 ## Repository layout
 
 ```
-src/           firmware (motion, eyes, dashboard, telemetry)
+src/           firmware (motion, eyes, dashboard, telemetry, OTA)
 include/       config.h, secrets.example.h
 daemon/        PC collector, status line hook, service and broker config
 hardware/      BOM and netlist
@@ -251,7 +276,7 @@ python3 -m unittest discover -s tests
 g++ -std=c++17 -DWOKWI_SIM -Itests/stubs -Iinclude -Isrc tests/test_motion.cpp -o /tmp/test_motion && /tmp/test_motion
 ```
 
-Never commit `include/secrets.h`. It holds your Wi-Fi and MQTT passwords and is git-ignored.
+Never commit `include/secrets.h`. It holds your Wi-Fi, MQTT and OTA passwords and is git-ignored.
 
 ## Contributors
 

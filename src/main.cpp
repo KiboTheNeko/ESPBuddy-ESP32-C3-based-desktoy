@@ -6,6 +6,7 @@
 #include "dashboard.h"
 #include "eyes.h"
 #include "motion.h"
+#include "ota.h"
 #include "telemetry.h"
 
 namespace {
@@ -77,6 +78,7 @@ void setup() {
 void loop() {
   static uint32_t lastFrame = 0, lastDebug = 0;
   telemetry::loop();
+  ota::loop();
   const uint32_t now = millis();
 
   switch (pollTouch(now)) {
